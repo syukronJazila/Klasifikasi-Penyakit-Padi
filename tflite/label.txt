@@ -1,0 +1,15 @@
+aphid
+black_rust
+blast
+brown_rust
+common_root_rot
+fusarium_head_blight
+healthy
+leaf_blight
+mildew
+mite
+septoria
+smut
+stem_fly
+tan_spot
+yellow_rust
