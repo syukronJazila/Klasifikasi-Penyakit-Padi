@@ -61,7 +61,6 @@ Dataset mencakup penyakit akibat:
 ---
 
 ## 📈 Hasil Model
-## 📊 Hasil Evaluasi
 
 ```
 Train Accuracy      : 0.9374
@@ -75,6 +74,12 @@ Test Accuracy       : 0.8640
 * Test Accuracy: **~86%**
 
 Model berhasil memenuhi target akurasi **>85%** dan mampu melakukan generalisasi dengan cukup baik.
+
+---
+
+## 🧠 Contoh Hasil Inference
+
+![Contoh Hasil Inference](images/contoh_inference.png)
 
 ---
 
