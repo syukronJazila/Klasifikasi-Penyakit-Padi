@@ -79,7 +79,7 @@ Model berhasil memenuhi target akurasi **>85%** dan mampu melakukan generalisasi
 
 ## 🧠 Contoh Hasil Inference
 
-![Contoh Hasil Inference](images/contoh_inference.png)
+![Contoh Hasil Inference di PadiScan](images/contoh_inference_web.webp)
 
 ---
 
@@ -128,6 +128,8 @@ Gunakan Jupyter Notebook untuk:
 ---
 
 ## 🌐 Demo Web (GitHub Pages)
+
+[![Tampilan awal PadiScan](images/tampilan_web.webp)](https://syukronjazila.github.io/Klasifikasi-Penyakit-Padi/)
 
 🔗 **[https://syukronjazila.github.io/Klasifikasi-Penyakit-Padi/](https://syukronjazila.github.io/Klasifikasi-Penyakit-Padi/)**
 
