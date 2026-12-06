@@ -1,4 +1,4 @@
-# 🌾 Wheat Plant Disease Classification
+# 🌾 PadiScan: Wheat Plant Disease Classification
 
 ## 📌 Deskripsi Proyek
 Proyek ini bertujuan membangun model **Image Classification** untuk mendeteksi berbagai **penyakit tanaman gandum (wheat)** berdasarkan citra daun/tanaman.

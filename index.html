@@ -3,78 +3,137 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Klasifikasi Penyakit Tanaman</title>
-  <meta name="description" content="Klasifikasi penyakit tanaman dari gambar dengan MobileNetV2, berjalan sepenuhnya di browser menggunakan TensorFlow.js.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+  <title>PadiScan</title>
+  <meta name="description" content="PadiScan mengenali 15 jenis penyakit dan hama tanaman dari satu foto. Model MobileNetV2 berjalan langsung di browser dengan TensorFlow.js.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234d7a2e'/><path d='M16 25V10M16 14c-3-1-5-3-5-6 3 0 5 2 5 6Zm0 4c3-1 5-3 5-6-3 0-5 2-5 6Zm0 4c-3-1-5-3-5-6 3 0 5 2 5 6Z' fill='none' stroke='%23fdfbf7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/hero-sawah.webp">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <h1>🌾 Klasifikasi Penyakit Tanaman</h1>
-      <p class="lead">Unggah foto tanaman, model <strong>MobileNetV2</strong> akan menebak penyakitnya.
-        Semua proses berjalan <strong>di browser Anda</strong>: gambar tidak dikirim ke server mana pun.</p>
+  <header class="hero">
+    <img class="hero-img" src="assets/hero-sawah.webp" alt="Sawah menguning di pagi hari dengan pohon kelapa dan saung">
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <nav class="nav wrap">
+      <a class="logo" href="./">PadiScan</a>
+      <div class="nav-links">
+        <a href="#tentang">Tentang model</a>
+        <a href="https://github.com/syukronJazila/Klasifikasi-Penyakit-Padi" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+
+    <div class="hero-body wrap">
+      <div class="hero-text">
+        <h1>Kenali penyakit tanaman dari satu foto</h1>
+        <p class="hero-sub">Unggah foto daun, batang, atau malai. PadiScan menebak 15 jenis penyakit dan hama langsung di browser Anda, tanpa mengirim foto ke server</p>
+        <div class="hero-actions">
+          <button id="btn-hero" type="button" class="btn btn-primary btn-lg">Unggah foto</button>
+          <a class="link-quiet" href="#tentang">Cara kerjanya</a>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <div id="model-status" class="status" role="status">
-      <span class="spinner" aria-hidden="true"></span>
-      <span id="model-status-text">Memuat model (± 15 MB, hanya sekali)…</span>
-    </div>
-
-    <section class="grid">
-      <div class="card">
-        <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
-          <input id="file-input" type="file" accept="image/*" hidden>
-          <img id="preview" alt="Pratinjau gambar yang diunggah" hidden>
-          <div id="dropzone-hint" class="hint">
-            <div class="hint-icon" aria-hidden="true">📷</div>
-            <p><strong>Klik untuk pilih gambar</strong> atau seret &amp; lepas di sini</p>
-            <p class="muted">JPG / PNG / WebP · bisa juga tempel (Ctrl+V)</p>
-          </div>
-        </label>
-        <div class="actions">
-          <button id="btn-pick" type="button" class="btn">Pilih gambar</button>
-          <button id="btn-reset" type="button" class="btn btn-ghost" hidden>Hapus</button>
-        </div>
+  <main>
+    <section id="alat" class="tool wrap-wide" aria-label="Alat klasifikasi">
+      <div class="tool-head">
+        <h2>Periksa tanaman</h2>
+        <p id="model-status" class="status" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="model-status-text">Memuat model</span>
+        </p>
       </div>
 
-      <div class="card" id="result-card">
-        <h2>Hasil Prediksi</h2>
-        <div id="result-empty" class="muted">Belum ada gambar. Unggah gambar untuk melihat hasil.</div>
-        <div id="result" hidden>
-          <div class="top">
-            <span id="top-type" class="badge"></span>
-            <div id="top-name" class="top-name"></div>
-            <div class="top-conf">Keyakinan: <strong id="top-conf"></strong></div>
-            <p id="top-desc" class="muted"></p>
-            <p id="low-conf" class="warn" hidden>⚠️ Keyakinan rendah. Coba foto yang lebih jelas dan fokus pada bagian yang bergejala.</p>
+      <div class="tool-grid">
+        <div class="upload">
+          <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+            <input id="file-input" type="file" accept="image/*" hidden>
+            <img id="preview" alt="Foto yang diunggah" hidden>
+            <span id="dropzone-hint" class="hint">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <span class="hint-title">Seret foto ke sini atau pilih file</span>
+              <span class="hint-sub">JPG, PNG, atau WebP. Bisa juga tempel dengan Ctrl+V</span>
+            </span>
+          </label>
+          <div class="upload-actions">
+            <button id="btn-pick" type="button" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+              Pilih foto
+            </button>
+            <button id="btn-reset" type="button" class="btn btn-ghost" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              Hapus
+            </button>
           </div>
-          <h3>5 kemungkinan teratas</h3>
-          <ol id="topk" class="topk"></ol>
-          <p class="muted small" id="timing"></p>
         </div>
+
+        <article class="specimen" aria-live="polite">
+          <div class="spec-head">
+            <span>Label spesimen</span>
+            <span id="spec-no" class="mono">No. ----</span>
+          </div>
+
+          <div id="result-empty" class="spec-empty">
+            <p class="spec-empty-title">Belum ada spesimen</p>
+            <p>Unggah foto tanaman, hasil pemeriksaan akan tercatat di label ini</p>
+          </div>
+
+          <div id="result" hidden>
+            <div class="spec-main">
+              <span id="top-type" class="tag"></span>
+              <h3 id="top-name" class="spec-name"></h3>
+              <p id="top-agent" class="spec-agent"></p>
+              <div class="spec-conf">
+                <span class="spec-conf-label">Keyakinan</span>
+                <span id="top-conf" class="spec-conf-value"></span>
+              </div>
+              <p id="top-desc" class="spec-desc"></p>
+              <p id="low-conf" class="note" hidden>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span>Keyakinan rendah. Coba foto yang lebih dekat dan fokus pada bagian yang bergejala</span>
+              </p>
+            </div>
+
+            <div class="spec-section">
+              <h4>Kemungkinan lain</h4>
+              <ol id="topk" class="topk"></ol>
+            </div>
+
+            <p class="spec-foot mono">
+              <span id="spec-date"></span>
+              <span id="timing"></span>
+            </p>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="card about">
-      <h2>Tentang model</h2>
-      <ul>
-        <li>Arsitektur: MobileNetV2 (transfer learning) + Conv2D head, input 224×224.</li>
-        <li>Dataset: <a href="https://www.kaggle.com/datasets/kushagra3204/wheat-plant-diseases" target="_blank" rel="noopener">Wheat Plant Diseases</a> (Kaggle), 15 kelas.</li>
-        <li>Akurasi uji: ±86%. Hasil hanya sebagai bantuan, bukan diagnosis pasti.</li>
-        <li>Inferensi: TensorFlow.js (WebGL/WASM/CPU) di perangkat Anda.</li>
-      </ul>
-      <details>
-        <summary>Daftar 15 kelas</summary>
+    <section id="tentang" class="about wrap-wide">
+      <div class="about-intro">
+        <h2>Tentang model</h2>
+        <p>PadiScan memakai MobileNetV2 dengan transfer learning, ditambah dua lapis Conv2D. Foto diubah ke 224×224 piksel lalu diproses oleh TensorFlow.js di perangkat Anda.</p>
+        <dl class="facts">
+          <div><dt>Akurasi uji</dt><dd>86,4%</dd></div>
+          <div><dt>Akurasi validasi</dt><dd>89,3%</dd></div>
+          <div><dt>Jumlah kelas</dt><dd>15</dd></div>
+          <div><dt>Ukuran model</dt><dd>±15 MB</dd></div>
+        </dl>
+        <p class="muted">Model dilatih dengan dataset <a href="https://www.kaggle.com/datasets/kushagra3204/wheat-plant-diseases" target="_blank" rel="noopener">Wheat Plant Diseases</a> dari Kaggle, yang berisi foto tanaman gandum. Hasil pada foto padi bisa kurang tepat. Gunakan sebagai bantuan awal, bukan diagnosis pasti.</p>
+      </div>
+
+      <div class="classes">
+        <h3>15 kelas yang dikenali</h3>
         <ul id="class-list" class="class-list"></ul>
-      </details>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap footer muted small">
-    Dibuat oleh Muhammad Syukron Jazila · Lisensi MIT
+  <footer class="footer wrap-wide">
+    <span>PadiScan</span>
+    <span>Muhammad Syukron Jazila · Lisensi MIT</span>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>

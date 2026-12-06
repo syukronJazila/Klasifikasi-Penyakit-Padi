@@ -16,50 +16,73 @@
     preview: $("preview"),
     hint: $("dropzone-hint"),
     btnPick: $("btn-pick"),
+    btnHero: $("btn-hero"),
     btnReset: $("btn-reset"),
     resultEmpty: $("result-empty"),
     result: $("result"),
+    specNo: $("spec-no"),
+    specDate: $("spec-date"),
     topType: $("top-type"),
     topName: $("top-name"),
+    topAgent: $("top-agent"),
     topConf: $("top-conf"),
     topDesc: $("top-desc"),
     lowConf: $("low-conf"),
     topk: $("topk"),
     timing: $("timing"),
     classList: $("class-list"),
+    tool: $("alat"),
   };
+
+  const pctFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
   let model = null;
   let labels = [];
   let pendingImage = null;
   let currentUrl = null;
+  let specimenCount = 0;
+
+  const escapeHtml = (s) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = (p) => pctFmt.format(p * 100) + "%";
 
   function setStatus(text, kind) {
     el.statusText.textContent = text;
     el.status.className = "status" + (kind ? " " + kind : "");
   }
 
+  function renderClassList() {
+    el.classList.innerHTML = labels
+      .map(
+        (l) => `<li>
+          <span class="c-name">${escapeHtml(l.name)}</span>
+          <span class="c-agent">${escapeHtml(l.agent || l.desc)}</span>
+          <span class="c-type">${escapeHtml(l.type)}</span>
+        </li>`
+      )
+      .join("");
+  }
+
   async function init() {
     try {
       labels = await fetch(LABELS_URL).then((r) => r.json());
-      el.classList.innerHTML = labels
-        .map((l) => `<li><strong>${l.name}</strong> <span class="muted">(${l.type})</span> — ${l.desc}</li>`)
-        .join("");
+      renderClassList();
 
-      if (typeof tf === "undefined") throw new Error("TensorFlow.js gagal dimuat (cek koneksi internet).");
+      if (typeof tf === "undefined") throw new Error("TensorFlow.js tidak termuat, periksa koneksi internet");
       await tf.ready();
       model = await tf.loadGraphModel(MODEL_URL, {
-        onProgress: (p) => setStatus(`Memuat model… ${Math.round(p * 100)}%`),
+        onProgress: (p) => setStatus(`Memuat model ${Math.round(p * 100)}%`),
       });
 
       // Warm-up agar prediksi pertama tidak lambat.
       tf.tidy(() => model.predict(tf.zeros([1, IMG_SIZE, IMG_SIZE, 3])));
-      setStatus(`Model siap (backend: ${tf.getBackend()}).`, "ok");
+      setStatus(`Model siap · ${tf.getBackend().toUpperCase()}`, "ok");
 
       if (pendingImage) classify(pendingImage);
     } catch (err) {
       console.error(err);
-      setStatus("Gagal memuat model: " + err.message, "err");
+      setStatus("Model gagal dimuat. " + err.message, "err");
     }
   }
 
@@ -80,7 +103,6 @@
   async function classify(img) {
     if (!model) {
       pendingImage = img;
-      el.resultEmpty.textContent = "Menunggu model selesai dimuat…";
       return;
     }
     pendingImage = null;
@@ -99,16 +121,20 @@
     render(ranked, ms);
   }
 
-  function pct(p) {
-    return (p * 100).toFixed(1) + "%";
-  }
-
   function render(ranked, ms) {
     const best = ranked[0];
-    const info = labels[best.i] || { name: `Kelas ${best.i}`, type: "", desc: "" };
+    const info = labels[best.i] || { name: `Kelas ${best.i}`, agent: "", type: "", desc: "" };
+
+    specimenCount += 1;
+    el.specNo.textContent = "No. " + String(specimenCount).padStart(4, "0");
+    el.specDate.textContent = dateFmt.format(new Date());
+    el.timing.textContent = `${Math.round(ms)} ms di perangkat`;
 
     el.topType.textContent = info.type;
+    el.topType.dataset.type = info.type;
     el.topName.textContent = info.name;
+    el.topAgent.textContent = info.agent;
+    el.topAgent.hidden = !info.agent;
     el.topConf.textContent = pct(best.p);
     el.topDesc.textContent = info.desc;
     el.lowConf.hidden = best.p >= LOW_CONF;
@@ -117,26 +143,28 @@
       .slice(0, TOP_K)
       .map(({ p, i }) => {
         const name = labels[i] ? labels[i].name : `Kelas ${i}`;
-        return `<li><span>${name}</span><span class="pct">${pct(p)}</span>
-          <div class="bar"><span style="width:${(p * 100).toFixed(1)}%"></span></div></li>`;
+        return `<li><span>${escapeHtml(name)}</span><span class="pct">${pct(p)}</span>
+          <span class="bar"><span style="transform:scaleX(0)" data-v="${p}"></span></span></li>`;
       })
       .join("");
+    requestAnimationFrame(() =>
+      el.topk.querySelectorAll("[data-v]").forEach((b) => (b.style.transform = `scaleX(${b.dataset.v})`))
+    );
 
-    el.timing.textContent = `Waktu inferensi: ${ms.toFixed(0)} ms`;
     el.resultEmpty.hidden = true;
     el.result.hidden = false;
   }
 
   function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) {
-      alert("File harus berupa gambar.");
+      alert("File harus berupa gambar (JPG, PNG, atau WebP)");
       return;
     }
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = URL.createObjectURL(file);
 
     el.preview.onload = () => classify(el.preview);
-    el.preview.onerror = () => alert("Gambar tidak dapat dibaca.");
+    el.preview.onerror = () => alert("Gambar tidak dapat dibaca");
     el.preview.src = currentUrl;
     el.preview.hidden = false;
     el.hint.hidden = true;
@@ -154,12 +182,16 @@
     el.fileInput.value = "";
     el.result.hidden = true;
     el.resultEmpty.hidden = false;
-    el.resultEmpty.textContent = "Belum ada gambar. Unggah gambar untuk melihat hasil.";
+    el.specNo.textContent = "No. ----";
   }
 
   // --- Event ---
   el.fileInput.addEventListener("change", (e) => loadFile(e.target.files[0]));
   el.btnPick.addEventListener("click", () => el.fileInput.click());
+  el.btnHero.addEventListener("click", () => {
+    el.tool.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.fileInput.click();
+  });
   el.btnReset.addEventListener("click", reset);
   el.dropzone.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
