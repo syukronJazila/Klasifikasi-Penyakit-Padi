@@ -107,7 +107,7 @@ Model disimpan dalam beberapa format agar fleksibel untuk berbagai kebutuhan dep
 ### 1. Clone Repository
 
 ```bash
-git clone https://syukronjazila.github.io/Klasifikasi-Penyakit-Padi.git 
+git clone https://github.com/syukronJazila/Klasifikasi-Penyakit-Padi.git
 cd Klasifikasi-Penyakit-Padi
 ```
 
@@ -124,6 +124,12 @@ Gunakan Jupyter Notebook untuk:
 * Training model
 * Evaluasi
 * Inference
+
+---
+
+## 🌐 Demo Web (GitHub Pages)
+
+🔗 **[https://syukronjazila.github.io/Klasifikasi-Penyakit-Padi/](https://syukronjazila.github.io/Klasifikasi-Penyakit-Padi/)**
 
 ---
 

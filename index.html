@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klasifikasi Penyakit Tanaman</title>
+  <meta name="description" content="Klasifikasi penyakit tanaman dari gambar dengan MobileNetV2, berjalan sepenuhnya di browser menggunakan TensorFlow.js.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>🌾 Klasifikasi Penyakit Tanaman</h1>
+      <p class="lead">Unggah foto tanaman, model <strong>MobileNetV2</strong> akan menebak penyakitnya.
+        Semua proses berjalan <strong>di browser Anda</strong>: gambar tidak dikirim ke server mana pun.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="model-status" class="status" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="model-status-text">Memuat model (± 15 MB, hanya sekali)…</span>
+    </div>
+
+    <section class="grid">
+      <div class="card">
+        <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+          <input id="file-input" type="file" accept="image/*" hidden>
+          <img id="preview" alt="Pratinjau gambar yang diunggah" hidden>
+          <div id="dropzone-hint" class="hint">
+            <div class="hint-icon" aria-hidden="true">📷</div>
+            <p><strong>Klik untuk pilih gambar</strong> atau seret &amp; lepas di sini</p>
+            <p class="muted">JPG / PNG / WebP · bisa juga tempel (Ctrl+V)</p>
+          </div>
+        </label>
+        <div class="actions">
+          <button id="btn-pick" type="button" class="btn">Pilih gambar</button>
+          <button id="btn-reset" type="button" class="btn btn-ghost" hidden>Hapus</button>
+        </div>
+      </div>
+
+      <div class="card" id="result-card">
+        <h2>Hasil Prediksi</h2>
+        <div id="result-empty" class="muted">Belum ada gambar. Unggah gambar untuk melihat hasil.</div>
+        <div id="result" hidden>
+          <div class="top">
+            <span id="top-type" class="badge"></span>
+            <div id="top-name" class="top-name"></div>
+            <div class="top-conf">Keyakinan: <strong id="top-conf"></strong></div>
+            <p id="top-desc" class="muted"></p>
+            <p id="low-conf" class="warn" hidden>⚠️ Keyakinan rendah. Coba foto yang lebih jelas dan fokus pada bagian yang bergejala.</p>
+          </div>
+          <h3>5 kemungkinan teratas</h3>
+          <ol id="topk" class="topk"></ol>
+          <p class="muted small" id="timing"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card about">
+      <h2>Tentang model</h2>
+      <ul>
+        <li>Arsitektur: MobileNetV2 (transfer learning) + Conv2D head, input 224×224.</li>
+        <li>Dataset: <a href="https://www.kaggle.com/datasets/kushagra3204/wheat-plant-diseases" target="_blank" rel="noopener">Wheat Plant Diseases</a> (Kaggle), 15 kelas.</li>
+        <li>Akurasi uji: ±86%. Hasil hanya sebagai bantuan, bukan diagnosis pasti.</li>
+        <li>Inferensi: TensorFlow.js (WebGL/WASM/CPU) di perangkat Anda.</li>
+      </ul>
+      <details>
+        <summary>Daftar 15 kelas</summary>
+        <ul id="class-list" class="class-list"></ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap footer muted small">
+    Dibuat oleh Muhammad Syukron Jazila · Lisensi MIT
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

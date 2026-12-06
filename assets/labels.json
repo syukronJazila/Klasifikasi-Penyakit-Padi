@@ -1,0 +1,17 @@
+[
+  { "id": "aphid", "name": "Aphid (Kutu Daun)", "type": "Hama", "desc": "Serangga kecil penghisap cairan daun dan bulir; menyebabkan daun menguning, keriting, dan pertumbuhan terhambat." },
+  { "id": "black_rust", "name": "Black Rust (Karat Batang)", "type": "Jamur", "desc": "Disebabkan Puccinia graminis; pustul cokelat-kehitaman memanjang pada batang dan daun." },
+  { "id": "blast", "name": "Wheat Blast", "type": "Jamur", "desc": "Disebabkan Magnaporthe oryzae; malai memutih/kering sebagian, bulir hampa." },
+  { "id": "brown_rust", "name": "Brown Rust (Karat Daun)", "type": "Jamur", "desc": "Disebabkan Puccinia triticina; pustul bulat kecil berwarna oranye-cokelat tersebar di permukaan daun." },
+  { "id": "common_root_rot", "name": "Common Root Rot (Busuk Akar)", "type": "Jamur", "desc": "Pangkal batang dan akar berwarna cokelat gelap; tanaman kerdil dan mudah rebah." },
+  { "id": "fusarium_head_blight", "name": "Fusarium Head Blight", "type": "Jamur", "desc": "Hawar malai akibat Fusarium; sebagian atau seluruh malai memucat/memutih sebelum waktunya." },
+  { "id": "healthy", "name": "Sehat", "type": "Normal", "desc": "Tidak terdeteksi gejala penyakit maupun serangan hama." },
+  { "id": "leaf_blight", "name": "Leaf Blight (Hawar Daun)", "type": "Jamur", "desc": "Bercak cokelat tidak beraturan yang meluas hingga daun mengering." },
+  { "id": "mildew", "name": "Powdery Mildew (Embun Tepung)", "type": "Jamur", "desc": "Lapisan seperti tepung putih-keabuan pada permukaan daun dan batang." },
+  { "id": "mite", "name": "Mite (Tungau)", "type": "Hama", "desc": "Tungau penghisap sel daun; muncul bintik-bintik kuning/keperakan dan daun tampak kusam." },
+  { "id": "septoria", "name": "Septoria Leaf Blotch", "type": "Jamur", "desc": "Bercak cokelat memanjang dengan titik-titik hitam (piknidia) di dalamnya." },
+  { "id": "smut", "name": "Smut (Gosong)", "type": "Jamur", "desc": "Bulir berubah menjadi massa spora hitam seperti jelaga." },
+  { "id": "stem_fly", "name": "Stem Fly (Lalat Batang)", "type": "Hama", "desc": "Larva menggerek batang muda; pucuk tengah layu dan mati (dead heart)." },
+  { "id": "tan_spot", "name": "Tan Spot", "type": "Jamur", "desc": "Bercak cokelat muda berbentuk lensa dengan halo kuning dan titik gelap di tengah." },
+  { "id": "yellow_rust", "name": "Yellow Rust (Karat Kuning)", "type": "Jamur", "desc": "Disebabkan Puccinia striiformis; pustul kuning tersusun membentuk garis sejajar tulang daun." }
+]
